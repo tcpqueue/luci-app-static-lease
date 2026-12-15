@@ -115,9 +115,6 @@ msgstr "IP 地址 %h 已被其他静态分配使用"
 msgid "The MAC address %h is already used by another static lease"
 msgstr "MAC 地址 %h 已被其他静态分配使用"
 
-msgid "The required dnsmasq tag (<code>networkid</code>) is created and removed automatically. Everything is stored as standard OpenWrt configuration in <code>/etc/config/dhcp</code>, so the entries stay valid without this application."
-msgstr "所需的 dnsmasq 标签（<code>networkid</code>）会自动创建和删除。所有内容都以 OpenWrt 原生格式保存在 <code>/etc/config/dhcp</code>，卸载本插件后配置依然有效。"
-
 msgid "There are no active leases"
 msgstr "没有活动的租约"
 
@@ -225,3 +222,30 @@ msgstr "MAC 地址无效"
 
 msgid "invalid gateway or DNS address"
 msgstr "网关或 DNS 地址无效"
+
+msgid "New tags appear in DHCP and DNS under Static Leases. Use “Migrate legacy tags” to convert compatible networkid entries. Custom and shared configurations are kept as they are."
+msgstr "新标签会显示在“DHCP/DNS → 静态地址分配”的“标签”列。点击“迁移旧标签”可转换兼容的 networkid 条目。自定义和共享配置保留原格式。"
+
+msgid "Migrate legacy tags"
+msgstr "迁移旧标签"
+
+msgid "No eligible legacy tags found."
+msgstr "没有可迁移的旧标签。"
+
+msgid "Migrate %d legacy tags for display in LuCI? Gateway and DNS values will be preserved. Changes are staged until Save & Apply."
+msgstr "将以下 %d 个旧标签迁移到原生 LuCI 可显示的格式？网关和 DNS 保持不变。迁移仅暂存，点击“保存并应用”后才生效。"
+
+msgid "Tags migrated. Review the pending changes before Save & Apply."
+msgstr "标签迁移已暂存，请在“保存并应用”前核对待生效的更改。"
+
+msgid "Shared DHCP options. Edit the shared configuration separately."
+msgstr "此条目使用共享 DHCP 选项，请单独编辑共享配置。"
+
+msgid "Unclosed quoted field in CSV"
+msgstr "CSV 中有未闭合的引号"
+
+msgid "column count differs from the header"
+msgstr "列数与表头不一致"
+
+msgid "ambiguous MAC or multiple rows for the same lease"
+msgstr "MAC 对应多条静态分配，或文件中有多行指向同一条静态分配"
