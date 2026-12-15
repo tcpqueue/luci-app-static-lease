@@ -8,23 +8,16 @@
 'require ui';
 
 /*
- * DHCP static leases with per-host gateway and DNS.
- *
- * Everything is stored as native dnsmasq configuration in /etc/config/dhcp:
+ * Native LuCI reads host.tag, whereas v1.0/v1.1 used host.networkid.
+ * A named tag section supplies the options for a matching host. Only
+ * sections marked by this application are ours to change or remove.
  *
  *   config host
- *       option name 'iQOO-12'
- *       option mac 'DC:2D:04:BE:DA:87'
- *       option ip '192.168.124.222'
- *       option networkid 'sl_dc2d04beda87'      <- generated automatically
- *       list dhcp_option '3,192.168.124.2'       <- gateway
- *       list dhcp_option '6,223.5.5.5,119.29.29.29' <- DNS
- *
- * /etc/init.d/dnsmasq turns this into
- *   --dhcp-host=DC:2D:04:BE:DA:87,set:sl_dc2d04beda87,192.168.124.222,iQOO-12
- *   --dhcp-option=tag:sl_dc2d04beda87,3,192.168.124.2
- * so no separate "config tag" section is needed and deleting the host
- * removes its options as well.
+ *       list mac '02:00:00:00:00:01'
+ *       list tag 'sl_020000000001'
+ *   config tag 'sl_020000000001'
+ *       option static_lease '1'
+ *       list dhcp_option '3,192.168.1.2'
  */
 
 var ID_PREFIX = 'sl_';
@@ -62,13 +55,34 @@ function isDnsOption(o) {
 	return RE_DNS.test(o);
 }
 
+function isOverride(o) {
+	return isGatewayOption(o) || isDnsOption(o);
+}
+
+function managedTag(sid) {
+	return list(sid, 'tag').find(function(id) {
+		return uci.get('dhcp', id, '.type') == 'tag' && uci.get('dhcp', id, 'static_lease') == '1';
+	});
+}
+
+function hostOptions(sid) {
+	return list(managedTag(sid) || sid, 'dhcp_option');
+}
+
+function setList(sid, opt, values) {
+	if (values.length)
+		uci.set('dhcp', sid, opt, values);
+	else
+		uci.unset('dhcp', sid, opt);
+}
+
 function getGateway(sid) {
-	var o = list(sid, 'dhcp_option').filter(isGatewayOption)[0];
+	var o = hostOptions(sid).filter(isGatewayOption)[0];
 	return o ? (o.split(',')[1] || '') : '';
 }
 
 function getDns(sid) {
-	var o = list(sid, 'dhcp_option').filter(isDnsOption)[0];
+	var o = hostOptions(sid).filter(isDnsOption)[0];
 	return o ? o.split(',').slice(1).filter(function(e) { return e != ''; }) : [];
 }
 
@@ -139,96 +153,163 @@ function findInterface(subnets, ip) {
 	return null;
 }
 
-/* All tag names that are already used anywhere in the dhcp config. */
-function usedTags(except_sid) {
-	var used = {};
-
-	uci.sections('dhcp').forEach(function(s) {
-		if (s['.name'] == except_sid)
-			return;
-
-		used[s['.name']] = true;
-
-		if (s.networkid)
-			used[s.networkid] = true;
-
-		if (s.interface)
-			used[s.interface] = true;
-
-		list(s['.name'], 'tag').forEach(function(t) { used[t] = true; });
-	});
-
-	return used;
+/* Account for both tag producers and consumers, including pending UCI changes. */
+function referencesTag(sid, id) {
+	return uci.get('dhcp', sid, 'networkid') == id ||
+		uci.get('dhcp', sid, 'interface') == id ||
+		list(sid, 'tag').indexOf(id) >= 0 ||
+		list(sid, 'match_tag').some(function(t) { return t == id || t == '!' + id; });
 }
 
-function generateNetworkId(sid, macs, name) {
-	var base;
+function sharedTag(sid, id) {
+	return uci.sections('dhcp').some(function(s) {
+		return s['.name'] != sid && referencesTag(s['.name'], id);
+	});
+}
 
-	if (macs.length)
-		base = macs[0].replace(/[^0-9A-Fa-f]/g, '').toLowerCase();
-	else if (name)
-		base = String(name).toLowerCase().replace(/[^a-z0-9_]/g, '_');
-	else
-		base = sid.replace(/[^A-Za-z0-9_]/g, '');
+function tagBase(sid, macs, name) {
+	var base = macs.length ? macs[0].replace(/[^0-9A-Fa-f]/g, '').toLowerCase()
+		: String(name || sid).toLowerCase().replace(/[^a-z0-9_]/g, '_');
 
-	var used = usedTags(sid),
-	    id = ID_PREFIX + base,
-	    n = 2;
+	return ID_PREFIX + base;
+}
 
-	while (used[id])
-		id = ID_PREFIX + base + '_' + (n++);
+function newTagName(sid, macs, name) {
+	var base = tagBase(sid, macs, name), id = base, n = 2,
+	    sections = uci.sections('dhcp');
+
+	while (sections.some(function(s) {
+		return s['.name'] == id || referencesTag(s['.name'], id);
+	}))
+		id = base + '_' + (n++);
 
 	return id;
 }
 
-/*
- * Rebuild the gateway/DNS part of dhcp_option for one host and take care of
- * the networkid. Options that were not created by this page are preserved.
- */
-function syncHostOptions(section, sid) {
-	var fv = function(opt, fallback) {
-		var v = section.formvalue(sid, opt);
-		return (v == null) ? fallback : String(v).trim();
-	};
+/* Old IDs were stable across MAC edits. Never infer ownership from "sl_" alone. */
+var RE_LEGACY_MAC = /^sl_[0-9a-f]{12}(_[0-9]+)?$/;
 
-	var dns = getDns(sid),
-	    macs = section.formvalue(sid, 'mac');
+function legacyTag(sid) {
+	var id = uci.get('dhcp', sid, 'networkid'),
+	    opts = list(sid, 'dhcp_option'),
+	    name = uci.get('dhcp', sid, 'name');
 
-	setHostOptions(sid,
-		fv('_gateway', getGateway(sid)),
-		fv('_dns1', dns[0] || ''),
-		fv('_dns2', dns[1] || ''),
-		(macs != null) ? L.toArray(macs) : list(sid, 'mac'),
-		section.formvalue(sid, 'name') || uci.get('dhcp', sid, 'name'));
+	if (!id || !(RE_LEGACY_MAC.test(id) || (name && !list(sid, 'mac').length && id == tagBase(sid, [], name))) ||
+	    !opts.length || !opts.every(isOverride) || managedTag(sid) ||
+	    uci.get('dhcp', id, '.type') || sharedTag(sid, id))
+		return null;
+
+	return id;
 }
 
-function setHostOptions(sid, gw, d1, d2, macs, name) {
-	gw = gw || ''; d1 = d1 || ''; d2 = d2 || '';
+/* Editing a shared legacy networkid in place changes every device using it.
+ * Likewise, splitting a managed tag with extra options would lose those options. */
+function sharedOptions(sid) {
+	var id = managedTag(sid);
+	if (id)
+		return !list(id, 'dhcp_option').every(isOverride) && sharedTag(sid, id);
 
-	var opts = list(sid, 'dhcp_option').filter(function(o) {
-		return !isGatewayOption(o) && !isDnsOption(o);
+	id = uci.get('dhcp', sid, 'networkid');
+	return !!id && list(sid, 'dhcp_option').some(isOverride) && sharedTag(sid, id);
+}
+
+function addTag(sid, id, opts) {
+	var tags = list(sid, 'tag');
+
+	uci.add('dhcp', 'tag', id);
+	uci.set('dhcp', id, 'static_lease', '1');
+	uci.set('dhcp', id, 'dhcp_option', opts);
+	[ 'instance', 'force' ].forEach(function(key) {
+		var value = uci.get('dhcp', sid, key);
+		if (value != null)
+			uci.set('dhcp', id, key, value);
 	});
+	if (tags.indexOf(id) < 0)
+		uci.set('dhcp', sid, 'tag', tags.concat(id));
+}
 
-	if (gw)
-		opts.push('3,' + gw);
+/* Move the original list verbatim, including aliases and additional DNS addresses. */
+function migrateTag(sid, overrides) {
+	var id = legacyTag(sid);
+	if (!id)
+		return false;
 
-	var servers = [ d1, d2 ].filter(function(e) { return e != ''; });
-
-	if (servers.length)
-		opts.push('6,' + servers.join(','));
-
+	var opts = overrides || list(sid, 'dhcp_option');
 	if (opts.length)
-		uci.set('dhcp', sid, 'dhcp_option', opts);
-	else
-		uci.unset('dhcp', sid, 'dhcp_option');
+		addTag(sid, id, opts);
+	uci.unset('dhcp', sid, 'networkid');
+	uci.unset('dhcp', sid, 'dhcp_option');
+	return true;
+}
 
-	var nid = uci.get('dhcp', sid, 'networkid');
+function removeHost(sid) {
+	var id = managedTag(sid);
+	uci.remove('dhcp', sid);
+	if (id && !sharedTag(sid, id) && list(id, 'dhcp_option').every(isOverride))
+		uci.remove('dhcp', id);
+}
 
-	if (opts.length && !nid) {
-		uci.set('dhcp', sid, 'networkid', generateNetworkId(sid, macs || [], name));
+/* Called once after modal validation, never while merely displaying a lease. */
+function syncHostOptions(section, sid) {
+	var gw = section.formvalue(sid, '_gateway') || '',
+	    d1 = section.formvalue(sid, '_dns1') || '',
+	    d2 = section.formvalue(sid, '_dns2') || '',
+	    dns = getDns(sid);
+
+	if (gw != getGateway(sid) || d1 != (dns[0] || '') || d2 != (dns[1] || ''))
+		setHostOptions(sid, gw, d1, d2);
+}
+
+function setHostOptions(sid, gw, d1, d2) {
+	var id = managedTag(sid),
+	    nid = uci.get('dhcp', sid, 'networkid'),
+	    opts = list(sid, 'dhcp_option'),
+	    overrides = [],
+	    servers = [ d1, d2 ].filter(function(e) { return e; });
+
+	/* Do not truncate an untouched router list or a third DNS server. */
+	var current = hostOptions(sid), dns = getDns(sid);
+	if (gw)
+		overrides = gw == getGateway(sid) ? current.filter(isGatewayOption) : [ '3,' + gw ];
+	if (servers.length)
+		overrides = overrides.concat(servers.join(',') == dns.slice(0, 2).join(',')
+			? current.filter(isDnsOption) : [ '6,' + servers.join(',') ]);
+
+	/* Keep manual or mixed legacy configurations in their original format. */
+	if (!id && opts.some(isOverride)) {
+		if (migrateTag(sid, overrides))
+			return;
+
+		var other = opts.filter(function(o) { return !isOverride(o); });
+		if (nid) {
+			if (!sharedOptions(sid))
+				setList(sid, 'dhcp_option', other.concat(overrides));
+			return;
+		}
+		setList(sid, 'dhcp_option', other);
 	}
-	else if (!opts.length && nid && nid.indexOf(ID_PREFIX) == 0) {
-		uci.unset('dhcp', sid, 'networkid');
+
+	if (id) {
+		var shared = sharedTag(sid, id),
+		    extra = list(id, 'dhcp_option').filter(function(o) { return !isOverride(o); });
+
+		if (shared && extra.length)
+			return;
+
+		if (!shared && (overrides.length || extra.length)) {
+			uci.set('dhcp', id, 'dhcp_option', extra.concat(overrides));
+			return;
+		}
+
+		/* A tag reused outside this host must remain valid for its other users. */
+		setList(sid, 'tag', list(sid, 'tag').filter(function(t) { return t != id; }));
+		if (!shared)
+			uci.remove('dhcp', id);
+	}
+
+	if (overrides.length) {
+		var name = newTagName(sid, list(sid, 'mac'), uci.get('dhcp', sid, 'name'));
+		addTag(sid, name, overrides);
 	}
 }
 
@@ -306,6 +387,9 @@ function parseCSV(text) {
 		}
 	}
 
+	if (quoted)
+		throw new Error(_('Unclosed quoted field in CSV'));
+
 	if (field != '' || row.length) {
 		row.push(field);
 		rows.push(row);
@@ -365,7 +449,9 @@ function parseIkuaiCSV(text) {
 		    d2 = get(r, 'dns2'),
 		    bad = null;
 
-		if (!RE_MAC.test(mac))
+		if (r.length != head.length)
+			bad = _('column count differs from the header');
+		else if (!RE_MAC.test(mac))
 			bad = _('invalid MAC address');
 		else if (!RE_IP4.test(ip))
 			bad = _('invalid IP address');
@@ -383,7 +469,7 @@ function parseIkuaiCSV(text) {
 			name = '';
 		}
 
-		if (!d1 && d2) {
+		if (col.dns1 != null && !d1 && d2) {
 			d1 = d2;
 			d2 = '';
 		}
@@ -394,10 +480,10 @@ function parseIkuaiCSV(text) {
 			ip: ip,
 			name: name,
 			comment: comment,
-			gateway: gw,
-			dns1: d1,
-			dns2: d2,
-			enabled: get(r, 'enabled').toLowerCase() != 'no'
+			gateway: col.gateway == null ? null : gw,
+			dns1: col.dns1 == null ? null : d1,
+			dns2: col.dns2 == null ? null : d2,
+			enabled: col.enabled == null ? null : get(r, 'enabled').toLowerCase() != 'no'
 		});
 	}
 
@@ -406,9 +492,11 @@ function parseIkuaiCSV(text) {
 
 /* Decide what to do with every imported row. */
 function planImport(rows, merge) {
-	var seenMac = {}, seenIp = {}, hosts = merge ? uci.sections('dhcp', 'host') : [];
+	var seenMac = {}, seenIp = {}, seenHost = Object.create(null), hosts = merge ? uci.sections('dhcp', 'host') : [];
 
 	return rows.map(function(r) {
+		/* Rebuild the preview from the original input when switching merge modes. */
+		r = Object.assign({}, r);
 		var p = { row: r, action: 'add', sid: null, reason: null };
 
 		if (seenMac[r.mac]) {
@@ -426,11 +514,13 @@ function planImport(rows, merge) {
 		seenMac[r.mac] = r.line;
 		seenIp[r.ip] = r.line;
 
-		var owner = null, ipOwner = null;
+		var owner = null, ipOwner = null, ambiguous = false;
 
 		hosts.forEach(function(h) {
-			if (list(h['.name'], 'mac').some(function(m) { return normalizeMac(m) == r.mac; }))
+			if (list(h['.name'], 'mac').some(function(m) { return normalizeMac(m) == r.mac; })) {
+				ambiguous = ambiguous || owner != null;
 				owner = h;
+			}
 		});
 
 		hosts.forEach(function(h) {
@@ -438,15 +528,36 @@ function planImport(rows, merge) {
 				ipOwner = h;
 		});
 
-		if (ipOwner) {
+		if (ambiguous || (owner && seenHost[owner['.name']])) {
+			p.action = 'skip';
+			p.reason = _('ambiguous MAC or multiple rows for the same lease');
+		}
+		else if (ipOwner) {
 			p.action = 'skip';
 			p.reason = _('IP address already used by %s').format(ipOwner.name || list(ipOwner['.name'], 'mac')[0] || ipOwner['.name']);
 		}
 		else if (owner) {
-			p.action = 'update';
-			p.sid = owner['.name'];
+			var sid = owner['.name'], dns = getDns(sid);
+			if (r.gateway == null) r.gateway = getGateway(sid);
+			if (r.dns1 == null) r.dns1 = dns[0] || '';
+			if (r.dns2 == null) r.dns2 = dns[1] || '';
+			if (r.enabled == null) r.enabled = owner.enable != '0';
+
+			if (sharedOptions(sid)) {
+				p.action = 'skip';
+				p.reason = _('Shared DHCP options. Edit the shared configuration separately.');
+			}
+			else {
+				p.action = 'update';
+				p.sid = sid;
+				seenHost[sid] = true;
+			}
 		}
 
+		if (!r.dns1 && r.dns2) {
+			r.dns1 = r.dns2;
+			r.dns2 = '';
+		}
 		return p;
 	});
 }
@@ -456,7 +567,7 @@ function applyImport(plan, merge) {
 
 	if (!merge) {
 		uci.sections('dhcp', 'host').forEach(function(h) {
-			uci.remove('dhcp', h['.name']);
+			removeHost(h['.name']);
 			count.removed++;
 		});
 	}
@@ -471,7 +582,8 @@ function applyImport(plan, merge) {
 
 		sid = (p.action == 'update') ? p.sid : uci.add('dhcp', 'host');
 
-		uci.set('dhcp', sid, 'mac', [ r.mac ]);
+		if (p.action == 'add')
+			uci.set('dhcp', sid, 'mac', [ r.mac ]);
 		uci.set('dhcp', sid, 'ip', r.ip);
 
 		if (r.name) {
@@ -482,12 +594,14 @@ function applyImport(plan, merge) {
 		if (r.comment)
 			uci.set('dhcp', sid, 'comment', r.comment);
 
-		if (r.enabled)
+		if (r.enabled !== false)
 			uci.unset('dhcp', sid, 'enable');
 		else
 			uci.set('dhcp', sid, 'enable', '0');
 
-		setHostOptions(sid, r.gateway, r.dns1, r.dns2, [ r.mac ], r.name || uci.get('dhcp', sid, 'name'));
+		if (p.action == 'add' || r.gateway != getGateway(sid) ||
+		    r.dns1 != (getDns(sid)[0] || '') || r.dns2 != (getDns(sid)[1] || ''))
+			setHostOptions(sid, r.gateway, r.dns1, r.dns2);
 
 		count[p.action]++;
 	});
@@ -598,7 +712,7 @@ return view.extend({
 					E('td', { 'class': 'td' }, r.mac),
 					E('td', { 'class': 'td' }, r.gateway || E('em', {}, _('Default'))),
 					E('td', { 'class': 'td' }, [ r.dns1, r.dns2 ].filter(function(e) { return e; }).join(', ') || E('em', {}, _('Default'))),
-					E('td', { 'class': 'td' }, r.enabled ? _('Activated') : _('Deactivated')),
+					E('td', { 'class': 'td' }, r.enabled !== false ? _('Activated') : _('Deactivated')),
 					E('td', { 'class': 'td' }, label(p))
 				]));
 			});
@@ -709,6 +823,31 @@ return view.extend({
 		s.max_cols = 12;
 		s.modaltitle = _('Edit static lease');
 		s.addbtntitle = _('Add');
+
+		s.handleRemove = function(sid) {
+			removeHost(sid);
+			return m.save(null, true);
+		};
+
+		s.addModalOptions = function(section, sid) {
+			/* The three virtual fields share one tag. Save them as a unit. */
+			if (sharedOptions(sid)) {
+				section.children.forEach(function(o) {
+					if ([ '_gateway', '_dns1', '_dns2' ].indexOf(o.option) >= 0) {
+						o.readonly = true;
+						o.description = _('Shared DHCP options. Edit the shared configuration separately.');
+					}
+				});
+				return;
+			}
+
+			var parse = section.parse;
+			section.parse = function() {
+				return parse.apply(this, arguments).then(function() {
+					syncHostOptions(section, sid);
+				});
+			};
+		};
 
 		s.renderRowActions = function(sid) {
 			var td = form.GridSection.prototype.renderRowActions.call(this, sid),
@@ -821,7 +960,7 @@ return view.extend({
 		o.rmempty = true;
 		o.cfgvalue = function(sid) { return getGateway(sid); };
 		o.textvalue = function(sid) { return getGateway(sid) || E('em', {}, _('Default')); };
-		o.write = o.remove = function(sid) { syncHostOptions(this.section, sid); };
+		o.write = o.remove = function() {};
 
 		/*
 		 * dnsmasq only applies a static lease on the interface whose subnet
@@ -843,7 +982,7 @@ return view.extend({
 		o.rmempty = true;
 		o.cfgvalue = function(sid) { return getDns(sid)[0] || ''; };
 		o.textvalue = function(sid) { return getDns(sid)[0] || E('em', {}, _('Default')); };
-		o.write = o.remove = function(sid) { syncHostOptions(this.section, sid); };
+		o.write = o.remove = function() {};
 
 		o = s.option(form.Value, '_dns2', _('Secondary DNS'));
 		o.datatype = 'ip4addr("nomask")';
@@ -855,7 +994,7 @@ return view.extend({
 				return _('Please fill in the primary DNS first');
 			return true;
 		};
-		o.write = o.remove = function(sid) { syncHostOptions(this.section, sid); };
+		o.write = o.remove = function() {};
 
 		o = s.option(form.Value, 'comment', _('Remark'));
 		o.textvalue = function(sid) { return uci.get('dhcp', sid, 'comment') || '-'; };
@@ -882,7 +1021,7 @@ return view.extend({
 		o = s.option(form.DummyValue, '_tag', _('Tag'),
 			_('Generated automatically when a gateway or DNS server is set.'));
 		o.modalonly = true;
-		o.cfgvalue = function(sid) { return uci.get('dhcp', sid, 'networkid') || '-'; };
+		o.cfgvalue = function(sid) { return managedTag(sid) || uci.get('dhcp', sid, 'networkid') || '-'; };
 
 		var self = this;
 
@@ -997,6 +1136,31 @@ return view.extend({
 					}
 				}, _('Export')),
 				E('button', {
+					'class': 'btn cbi-button cbi-button-action',
+					'click': ui.createHandlerFn(self, function() {
+						var entries = uci.sections('dhcp', 'host').filter(function(h) {
+							return legacyTag(h['.name']);
+						});
+
+						if (!entries.length) {
+							ui.addNotification(null, E('p', _('No eligible legacy tags found.')), 'info');
+							return;
+						}
+
+						var preview = entries.map(function(h) {
+							return (h.ip || h.name || h['.name']) + '  →  ' + h.networkid;
+						}).join('\n');
+
+						if (!confirm(_('Migrate %d legacy tags for display in LuCI? Gateway and DNS values will be preserved. Changes are staged until Save & Apply.').format(entries.length) + '\n\n' + preview))
+							return;
+
+						entries.forEach(function(h) { migrateTag(h['.name']); });
+						return m.save(null, true).then(function() {
+							ui.addNotification(null, E('p', _('Tags migrated. Review the pending changes before Save & Apply.')), 'info');
+						});
+					})
+				}, _('Migrate legacy tags')),
+				E('button', {
 					'class': 'btn cbi-button cbi-button-positive',
 					'click': ui.createHandlerFn(self, function() {
 						return bulk(function(sid) { uci.unset('dhcp', sid, 'enable'); });
@@ -1016,7 +1180,7 @@ return view.extend({
 						if (n && !confirm(_('Delete %d selected static lease(s)?').format(n)))
 							return;
 
-						return bulk(function(sid) { uci.remove('dhcp', sid); });
+						return bulk(removeHost);
 					})
 				}, _('Delete'))
 			]);
@@ -1027,7 +1191,7 @@ return view.extend({
 				E('div', { 'class': 'cbi-map-descr' }, [
 					_('Assign fixed IP addresses to DHCP clients and optionally hand out a different gateway and DNS servers to each of them.'),
 					E('br'),
-					E('span', {}, _('The required dnsmasq tag (<code>networkid</code>) is created and removed automatically. Everything is stored as standard OpenWrt configuration in <code>/etc/config/dhcp</code>, so the entries stay valid without this application.'))
+					E('span', {}, _('New tags appear in DHCP and DNS under Static Leases. Use “Migrate legacy tags” to convert compatible networkid entries. Custom and shared configurations are kept as they are.'))
 				]),
 				E('h3', {}, _('Static Leases')),
 				toolbar,

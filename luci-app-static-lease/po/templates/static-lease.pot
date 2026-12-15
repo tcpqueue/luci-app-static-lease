@@ -1,138 +1,138 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8"
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:614
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:728
 msgid "%d to add, %d to update, %d skipped."
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:587
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:701
 msgid "Action"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:718
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:727
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1004
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:857
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:866
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1168
 msgid "Activate"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:601
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:869
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:715
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1008
 msgid "Activated"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:711
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:825
 msgid "Add"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1028
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1192
 msgid ""
 "Assign fixed IP addresses to DHCP clients and optionally hand out a "
 "different gateway and DNS servers to each of them."
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:836
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:975
 msgid "Auto"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:832
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:971
 msgid "Bound interface"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:683
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:797
 msgid "Cancel"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:582
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:762
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:893
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:696
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:901
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1032
 msgid "Client IP"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:583
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:791
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:894
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:697
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:930
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1033
 msgid "Client MAC"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1038
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1202
 msgid ""
 "Clients that currently hold a DHCP lease from this device. Use \"Make "
 "static\" to turn a lease into a static lease."
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1036
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1200
 msgid "DHCP Clients"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1026
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1190
 #: package/luci-app-static-lease/root/usr/share/luci/menu.d/luci-app-static-lease.json:3
 msgid "DHCP Static Leases"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:585
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:699
 msgid "DNS"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:718
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:727
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1010
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:857
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:866
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1174
 msgid "Deactivate"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:601
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:868
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:715
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1007
 msgid "Deactivated"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:599
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:600
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:820
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:823
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:842
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:845
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:713
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:714
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:959
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:962
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:981
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:984
 msgid "Default"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1021
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1185
 msgid "Delete"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1016
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1180
 msgid "Delete %d selected static lease(s)?"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:833
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:972
 msgid ""
 "Determined automatically from the IP address: a static lease only applies on "
 "the interface whose subnet contains it."
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:942
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1081
 msgid "Dynamic"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:912
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1051
 msgid "Edit"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:710
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:824
 msgid "Edit static lease"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:872
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1011
 msgid "Enable"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:998
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1137
 msgid "Export"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:584
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:817
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:698
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:956
 msgid "Gateway"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:883
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1022
 msgid "Generated automatically when a gateway or DNS server is set."
 msgstr ""
 
@@ -140,199 +140,233 @@ msgstr ""
 msgid "Grant access to DHCP static leases"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:878
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1017
 msgid ""
 "Host-specific lease time, e.g. <code>5m</code>, <code>3h</code>, <code>7d</"
 "code> or <code>infinite</code>."
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:581
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:745
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:892
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:695
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:884
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1031
 msgid "Hostname"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:443
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:537
 msgid "IP address already used by %s"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:764
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:903
 msgid "Ignore (do not answer)"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:673
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:675
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:992
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:787
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:789
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1131
 msgid "Import"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:669
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:783
 msgid ""
 "Import finished: %d added, %d updated, %d skipped. Click \"Save & Apply\" to "
 "activate the changes."
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:877
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1016
 msgid "Lease time"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:895
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1034
 msgid "Lease time remaining"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:840
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:979
 msgid ""
 "Leave both DNS fields empty to use the default DNS servers of the DHCP "
 "server."
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:818
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:957
 msgid "Leave empty to use the default gateway of the DHCP server."
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:609
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:723
 msgid "Line %d skipped: %s"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:934
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1073
 msgid "Make static"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:678
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:792
 msgid "Merge into current data"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:680
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:794
 msgid ""
 "Merge: entries with the same MAC address are updated and new ones are added. "
 "Without merging, all current static leases are replaced by the file."
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:557
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1154
+msgid ""
+"Migrate %d legacy tags for display in LuCI? Gateway and DNS values will be "
+"preserved. Changes are staged until Save & Apply."
+msgstr ""
+
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1162
+msgid "Migrate legacy tags"
+msgstr ""
+
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:671
 msgid "New"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:619
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1194
+msgid ""
+"New tags appear in DHCP and DNS under Static Leases. Use “Migrate legacy "
+"tags” to convert compatible networkid entries. Custom and shared "
+"configurations are kept as they are."
+msgstr ""
+
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1146
+msgid "No eligible legacy tags found."
+msgstr ""
+
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:733
 msgid "Not merging: all %d current static leases will be deleted first."
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:771
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:910
 msgid "One of hostname or MAC address must be specified!"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:855
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:994
 msgid "Please fill in the primary DNS first"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:968
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1107
 msgid "Please select at least one entry first"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:839
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:978
 msgid "Primary DNS"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:860
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:999
 msgid "Remark"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:848
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:987
 msgid "Secondary DNS"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:676
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:790
 msgid ""
 "Select a CSV file exported from iKuai (DHCP server → DHCP static allocation "
 "→ Export)."
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:988
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1127
 msgid "Select all"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:559
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:548
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:838
+msgid "Shared DHCP options. Edit the shared configuration separately."
+msgstr ""
+
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:673
 msgid "Skip"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:942
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1081
 msgid "Static"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1032
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1196
 msgid "Static Leases"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:586
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:864
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:700
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1003
 msgid "Status"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:882
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1021
 msgid "Tag"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:781
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1159
+msgid "Tags migrated. Review the pending changes before Save & Apply."
+msgstr ""
+
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:920
 msgid "The IP address %h is already used by another static lease"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:808
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:947
 msgid "The MAC address %h is already used by another static lease"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:340
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:424
 msgid "The file is empty"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1030
-msgid ""
-"The required dnsmasq tag (<code>networkid</code>) is created and removed "
-"automatically. Everything is stored as standard OpenWrt configuration in "
-"<code>/etc/config/dhcp</code>, so the entries stay valid without this "
-"application."
-msgstr ""
-
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:947
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1086
 msgid "There are no active leases"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:896
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:1035
 msgid "Type"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:649
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:763
 msgid "Unable to read the file"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:348
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:391
+msgid "Unclosed quoted field in CSV"
+msgstr ""
+
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:432
 msgid ""
 "Unrecognized file: expected an iKuai CSV export with the columns ip_addr and "
 "mac"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:558
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:672
 msgid "Update"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:422
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:533
+msgid "ambiguous MAC or multiple rows for the same lease"
+msgstr ""
+
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:453
+msgid "column count differs from the header"
+msgstr ""
+
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:510
 msgid "duplicate IP address in file (line %d)"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:416
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:504
 msgid "duplicate MAC address in file (line %d)"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:242
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:323
 msgid "expired"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:371
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:457
 msgid "invalid IP address"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:369
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:455
 msgid "invalid MAC address"
 msgstr ""
 
-#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:373
+#: package/luci-app-static-lease/htdocs/luci-static/resources/view/static-lease.js:459
 msgid "invalid gateway or DNS address"
 msgstr ""
